@@ -36,18 +36,27 @@ function closeBox(id) {
 }
 
 function shrinkImage(file, done) {
-    let img = new Image();
-    let url = URL.createObjectURL(file);
-    img.onload = function() {
-        let scale = Math.min(1, 800 / Math.max(img.width, img.height));
-        let canvas = document.createElement("canvas");
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        done(canvas.toDataURL("image/jpeg", 0.75));
+    let reader = new FileReader();
+
+    reader.onload = function() {
+        let img = new Image();
+    
+        img.onload = function() {
+            let scale = Math.min(1, 800 / Math.max(img.width, img.height));
+            let canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            done(canvas.toDataURL("image/jpeg", 0.75));
+        };
+
+        img.onerror = function() {
+            alert("Couldn't read the file as an image.");
+        };
+
+        img.src = reader.result;
     };
-    img.src = url;
+    reader.readAsDataURL(file);
 }
 
 function showPhotos() {
@@ -90,7 +99,7 @@ function draw() {
 
     let totalFish = 0;
     for(let i = 0; i < trips.length; i++) {
-        totalFish = totalFish + Number(trips[i].count);
+        totalFish = totalFish + Math.min(999, Math.max(0, Number(trips[i].count)));
     }
     document.getElementById("sTrips").textContent = trips.length;
     document.getElementById("sFishes").textContent = totalFish;
@@ -115,9 +124,9 @@ function draw() {
         }
         let tile = document.createElement("button");
         tile.className = "tile trip";
-        if(trips[i].photo > 0) {
+        if(trips[i].photos.length > 0) {
             tile.classList.add("has-photo");
-            tile.style.backgroundImage = "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.1), url(" + trips[i].photo + ")";
+            tile.style.backgroundImage = "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.1)), url('" + trips[i].photos[0] + "')";
         }
         let photoCount = trips[i].photos.length > 1 ? " - " + trips[i].photos.length + " photos" : "";
         tile.innerHTML = "<div>" + trips[i].date + "</div>" + "<h3>" + trips[i].name + "</h3>" + "<div>" + trips[i].location + " - " + trips[i].count + " fish</div>";
@@ -174,16 +183,16 @@ document.getElementById("fPhoto").onchange = function() {
 
 document.getElementById("save").onclick = function() {
     let t = {
-        name: document.getElementById("fName").value,
+        name: document.getElementById("fName").value || "Untitled Trip",
         date: document.getElementById("fDate").value,
         location: document.getElementById("fLoc").value,
-        count: document.getElementById("fCount").value,
+        count: Math.min(999, Math.max(0, Math.floor(Number(document.getElementById("fCount").value)) || 0)),
         big: document.getElementById("fBig").value,
         species: document.getElementById("fSpecies").value,
         bait: document.getElementById("fBait").value,
         weather: document.getElementById("fWeather").value,
         notes: document.getElementById("fNotes").value,
-        photo: tripPhotos
+        photos: tripPhotos
     };
 
     if(editing >= 0) {

@@ -163,6 +163,10 @@ button {
     transform: translateY(-3px);
 }
 
+.trip h3, .trip div {
+    overflow-wrap: anywhere;
+}
+
 .add {
     background: lightslategray;
     color: seashell;
