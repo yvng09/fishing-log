@@ -15,35 +15,32 @@
             </div>
 
             <section class = "profile">
-                <button class ="avatar" aria-label="Change profile picture">+</button>
-                <input type="file" id="file" accept="image/*" hidden>
                 <div class = "profile-info">
-                    <h2 id="username">Angler</h2>
-                    <p id="bio"></p>                        
+                    <h2 id="username">Angler</h2>          
                     <div class="stats">
-                        <div id="trips"><b id="sTrips">0</b><span>Trips</span></div>
-                        <div id="fishes"><b id="sFishes">0</b><span>Fish caught</span></div>
+                        <div><b id ="sTrips">0</b><span>Trips</span></div>
+                        <div><b id="sCatches">0</b><span>Catches</span></div>
+                        <div><b id="sLongest">0</b><span>Longest (in)</span></div>
+                        <div><b id="sHeaviest">0</b><span>Heaviest (lb)</span></div>
                     </div>
                 </div>
                 <button class="btn" id="edit-profile">Edit Profile</button>
             </section>
 
             <h3 class="sec">Fishing Trips</h3>
-            <p class="empty" id="empty">No trips yet. Select "Add Trip" to log your first one!</p>
+            <p class="empty" id="empty">No catches yet. Select "Log Catch" to log your first one!</p>
             
             <div class="grid" id="grid">
-                <button class="tile add" id="add-trip">+ Add Trip</button>
+                <button class="tile add" id="add-trip">+ Log Catch</button>
             </div>
 
             <div class="veil" id="veil-profile">
                 <div class="modal">
                     <h2>Edit Profile</h2>
                     <label>Username<input id="profile-name" maxlength="30"></label>
-                    <label>Bio<input id="profile-bio" maxlength="100" placeholder=""></label>
                     <div class="acts">
                         <button class="btn" data-close>Cancel</button>
-                        <button class="btn-remove" id="remove-pic">Remove Photo</button>
-                        <button class="btn-primary" id="save-pic">Save Changes</button>
+                        <button class="btn-primary" id="save-profile">Save Changes</button>
                     </div>
                 </div>
             </div>
@@ -51,28 +48,65 @@
             <div class="veil" id="veil-trip">
                 <div class="modal">
                     <h2 id="trip-title">New Trip</h2>
-                    <label>Trip name<input id="fName" maxlength="60" placeholder="Name of lake, etc."></label>
-                    <div class="row">
-                        <label>Date<input type="date" id="fDate"></label>
-                        <label>Location<input id="fLoc" maxlength="60" placeholder="Lake or river"></label>
-                    </div>
-                    <div class="row">
-                        <label>Fish caught<input type="number" id="fCount" min="0" value="0"></label>
-                        <label>Biggest catch<input id="fBig" maxlength="40" placeholder="e.g. 25 in walleye"></label>
-                    </div>
-                    <div class="row">
-                        <label>Species<input id="fSpecies" maxlength="80" placeholder="Largemouth bass"></label>
-                        <label>Bait/Lure<input id="fBait" maxlength="80" placeholder="Chatterbait"></label>
-                    </div>
-                    <label>Weather and conditions<input id="fWeather" maxlength="80" placeholder="Partly cloudy, 50 degrees, light wind"></label>
-                    <label>Photos<input type="file" id="fPhoto" accept="image/*" multiple></label>
-                    <div id="photoList"></div>
-                    <label>Notes<textarea id="fNotes" placeholder="What worked, what didn't, who came along"></textarea></label>
-                    <div class="acts">
-                        <button class="btn-delete" id="delete">Delete Trip</button>
-                        <button class="btn" data-close>Cancel</button>
-                        <button class="btn-primary" id="save">Save Trip</button>
-                    </div>
+                    <form id="trip-form">
+                        <label>Trip name<input id="fName" maxlength="60" name="trip_name" placeholder="Name of lake, etc."></label>
+                        <div class="row">
+                            <label>Date<input type="date" id="tDate" name="caught_on"></label>
+                            <label>Location<input id="tLoc" name="location" maxlength="60" placeholder="Lake or river"></label>
+                        </div>
+                        <h3 class="sec">Catches</h3>
+                        <div id="catchList"></div>
+                        <p id="tripSummary"></p>
+                        <button type="button" class="btn" id="add-catch">+ Add Catch</button>
+                        <div class="acts">
+                            <button type="button" class="btn-delete" id="delete">Delete Trip</button>
+                            <button type="button" class="btn" data-close>Cancel</button>
+                            <button class="btn-primary" id="save">Save Trip</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="veil" id="veil-catch">
+                <div class="modal">
+                    <h2 id="catch-title">Add Catch</h2>
+                    <form id="catch-form" method="post" enctype="multipart/form-data">
+                        <label>Species
+                            <select id="fSpecies" name="species_id">
+                                <option value="" disabled selected>Select species</option>
+                                <option value="1">Largemouth Bass</option>
+                                <option value="2">Smallmouth Bass</option>
+                                <option value="3">Bluegill</option>
+                                <option value="4">Pumpkinseed</option>
+                                <option value="5">Black Crappie</option>
+                                <option value="6">Yellow Perch</option>
+                                <option value="7">Walleye</option>
+                                <option value="8">Sauger</option>
+                                <option value="9">Northern Pike</option>
+                                <option value="10">Muskellunge</option>
+                                <option value="11">Channel Catfish</option>
+                                <option value="12">Flathead Catfish</option>
+                                <option value="13">White Bass</option>
+                                <option value="14">Rainbow Trout</option>
+                                <option value="15">Brown Trout</option>
+                                <option value="16">Common Carp</option>
+                            </select>
+                        </label>
+                        <div class="row">
+                            <label>Length (in)<input type="number" id="fLength" name="length_in" step="0.25" min="0"></label>
+                            <label>Weight (lb)<input type="number" id="fWeight" name="weight_lb" step="0.01" min="0"></label>
+                        </div>
+                        <label>Bait/Lure<input id="fBait" name="bait" maxlength="80"></label>
+                        <label>Photo<input type="file" id="fPhoto" name="photo" accept=".jpg, .png"></label>
+                        <label class="check">
+                            <input type="checkbox" id="fPublic" name="is_public" value="1">
+                            <span>Make this catch public</span>
+                        </label>
+                        <div class="acts">
+                            <button type="button" class="btn" id="cancel-catch">Cancel</button>
+                            <button type="submit" class="btn-primary">Save Catch</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
