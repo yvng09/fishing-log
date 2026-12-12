@@ -49,22 +49,6 @@ button {
     flex-wrap: wrap;
 }
 
-.avatar {
-    width: 96px;
-    height: 96px;
-    flex: none;
-    padding: 0;
-    border-radius: 50%;
-    border: 2px solid black;
-    background: slategrey center / cover no-repeat;
-    color: seashell;
-    font-size: 2rem;
-}
-
-.avatar:hover {
-    border-color: silver;
-}
-
 .profile-info {
     flex: 1;
     min-width: 180px;
@@ -165,6 +149,38 @@ button {
 
 .trip h3, .trip div {
     overflow-wrap: anywhere;
+}
+
+.catch-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid black;
+}
+
+.catch-row spen {
+    flex: 1;
+}
+
+.catch-row button {
+    padding: 4px 10px;
+}
+
+#tripSummary {
+    color: silver;
+    margin: 8px 0;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    margin-right: 6px;
+}
+
+.check{
+    display: flex;
+    align-items: center;
+    color: seashell;
 }
 
 .add {
