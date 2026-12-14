@@ -1,8 +1,4 @@
-let user = localStorage.getItem("fishingCurrent");
-if(!user) {
-    window.location.href = "Login.html";
-}
-let KEY = "fishingLog_" + user;
+const API = "api/catches.php";
 
 let profile = {name: user, photo: ""};
 let trips = [];
@@ -11,23 +7,28 @@ let editingTrip = -1;
 let editingCatch = -1;
 let currentPhoto = "";
 
-//load saved data
-let saved = localStorage.getItem(KEY);
-if (saved) {
-    let data = JSON.parse(saved);
-    profile = data.profile;
-    trips = data.trips;
-}
-
 for(let i = 0; i < trips.length; i ++) {
     if(!trips[i].catches) {
         trips[i].catches = [];
     }
 }
 
-function save() {
-    localStorage.setItem(KEY, JSON.stringify({profile: profile, trips: trips}));
-}
+let SPECIES = [
+    {id: "1", name: "Largemouth Bass"},
+    {id: "2", name: "Smallmouth Bass"},
+    {id: "3", name: "Bluegill"},
+    {id: "4", name: "Black Crappie"},
+    {id: "5", name: "Yellow Perch"},
+    {id: "6", name: "Walleye"},
+    {id: "7", name: "Northern Pike"},
+    {id: "8", name: "Muskellunge"},
+    {id: "9", name: "Channel Catfish"},
+    {id: "10", name: "Flathead Catfish"},
+    {id: "11", name: "White Bass"},
+    {id: "12", name: "Rainbow Trout"},
+    {id: "13", name: "Brown Trout"},
+    {id: "14", name: "Common Carp"}
+];
 
 function openBox(id) {
     document.getElementById(id).classList.add("on");
@@ -37,6 +38,96 @@ function closeBox(id) {
     document.getElementById(id).classList.remove("on");
 }
 
+async function errorText(res) {
+    try {
+        let data = await res.json();
+        if(data.error) {
+            return data.error;
+        }
+    } catch(e) {}
+    return "Request failed(" + res.status + ").";
+}
+
+async function send(formData) {
+    let res = await fetch(API, {method: "POST", body: formData});
+    if(res.status === 401) {
+        window.location.href = "Login.html";
+        throw new Error("Please log in again.");
+    }
+    if(!res.ok) {
+        throw new Error(await errorText(res));
+    }
+    return res.json();
+}
+
+function deleteCatch(id) {
+    let fd = new FormData();
+    fd.append("action", "delete");
+    fd.append("catch_id", id);
+    return send(fd);
+}
+
+async function postCatch(c, trip) {
+    let fd = new FormData();
+    fd.append("species_id", c.species_id);
+    fd.append("length_in", c.length_in);
+    fd.append("weight_lb", c.weight_lb);
+    fd.append("bait", c.bait);
+    fd.append("location", c.location);
+    fd.append("caught_on", c.caught_on);
+    if(c.photo && c.photo.startsWith("data")) {
+        let blob = await (await fetch(c.photo)).blob();
+        fd.append("photo", blob, "catch.jpg");
+    }
+    return send(fd);
+}
+
+function num(value) {
+    return value === null || value === undefined || value === "" ? "" : String(Number(value));
+}
+
+function groupIntoTrips(rows) {
+    let byKey = {};
+    let list = [];
+    for(let i = 0; i < rows.length; i++) {
+        let r = rows[i];
+        let key = r.caught_on + "|" + (r.location || "");
+        if(!byKey[key]) {
+            byKey[key] = {caught_on: r.caught_on, location: r.location || "", catches: []};
+            list.push(byKey[key]);
+        }
+        byKey[key].catchs.push({
+            catch_id: r.catch_id,
+            species_id: String(r.species_id),
+            species_name: r.species_name,
+            length_in: num(r.length_in),
+            weight_lb: num(r.weight_lb),
+            bait: r.bait || "",
+            photo: r.photo_path || "",
+            saved: true
+        });
+    }
+    return list;
+}
+
+async function loadCatches() {
+    try {
+        let res = await fetch(API);
+        if(res.status === 401) {
+            window.location.href = "Login.html";
+            return;
+        }
+        if(!res.ok) {
+            throw new Error(await errorText(res));
+        }
+        trips = groupIntoTrips(await res.json());
+    } catch(err) {
+        alert("Couldn't load your catches. " + err.message);
+    }
+    draw();
+}
+
+// photos
 function shrinkImage(file, done) {
     let reader = new FileReader();
 
@@ -59,6 +150,15 @@ function shrinkImage(file, done) {
         img.src = reader.result;
     };
     reader.readAsDataURL(file);
+}
+
+// "" for missing, negative, or non-numeric values 
+function cleanNumber(value, max) {
+    let n = Number(value);
+    if(!value || isNaN(n) || n <= 0) {
+        return "";
+    }
+    return Math.min(n, max);
 }
 
 function stats(trip) {
@@ -88,6 +188,55 @@ function summaryText(trip) {
         parts.push("Heaviest: " + s.heaviest.weight_lb + " lb " + s.heaviest.species_name);
     }
     return parts;
+}
+
+function drawCollection() {
+    let found = {};
+    for(let i = 0; i < trips.length; i++) {
+        for(let k = 0; k < trips[i].catches.length; k++) {
+            let c = trips[i].catches[k];
+            let id = String(c.species_id);
+            if(!found[id]) {
+                found[id] = {count: 0, longest: 0, heaviest: 0};
+            }
+            found[id].count++;
+            found[id].longest = Math.max(found[id].longest, Number(c.length_in) || 0);
+            found[id].heaviest = Math.max(found[id].heaviest, Number(c.weight_lb) || 0);
+        }
+    }
+
+    let grid = document.getElementById("collection");
+    grid.innerHTML = "";
+    let caughtCount = 0;
+    for(let i = 0; i < SPECIES.length; i++) {
+        let f = found[SPECIES[i].id];
+        let card = document.createElement("div");
+        card.className = "species-card";
+
+        let name = document.createElement("h4");
+        name.textContent = SPECIES[i].name;
+
+        let info = document.createElement("div");
+        if(f) {
+            card.classList.add("caught");
+            caughtCount++;
+            let text = f.count + " caught";
+            if(f.longest) {
+                text = text + " - " + f.longest + " in";
+            }
+            if(f.heaviest) {
+                text = text + " - " + f.heaviest + " lb";
+            }
+        } else {
+            info.textContent = "Not caught yet";
+        }
+
+        card.appendChild(name);
+        card.appendChild(info);
+        grid.appendChild(card);
+    }
+
+    document.getElementById("collectionCount").textContent = "(" + caughtCount + " / " + SPECIES.length + ")";
 }
 
 function draw() {
@@ -170,6 +319,8 @@ function draw() {
         };
         grid.insertBefore(tile, addButton);
     }
+
+    drawCollection();
 }
 
 function renderCatchList() {
@@ -181,6 +332,14 @@ function renderCatchList() {
         let row = document.createElement("div");
         row.className = "catch-row";
 
+        if(c.photo) {
+            let pic = document.createElement("img");
+            pic.src = c.photo;
+            pic.alt = "";
+            pic.style.cssText = "width:40px;height:40px;object-fit:cover;border-radius:8px;";
+            row.appendChild(pic);
+        }
+
         let label = document.createElement("span");
         let parts = [c.species_name];
         if(c.length_in) {
@@ -191,25 +350,28 @@ function renderCatchList() {
         }
         label.textContent = parts.join(" - ");
         
-        let edit = document.createElement("button");
-        edit.type = "button";
-        edit.className = "btn";
-        edit.textContent = "Edit";
-        edit.onclick = function() {
-            openCatch(i);
-        };
+        if(!c.saved) {
+            let edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn";
+            edit.textContent = "Edit";
+            edit.onclick = function() {
+                openCatch(i);
+            };
+            row.appendChild(edit);
+        }
         
         let remove = document.createElement("button");
         remove.type = "button";
         remove.className = "btn";
         remove.textContent = "Remove";
         remove.onclick = function() {
+            if(c.saved) {
+                draft.removeIds.push(c.catch_id);
+            }
             draft.catches.splice(i, 1);
             renderCatchList();
         };
-
-        row.appendChild(label);
-        row.appendChild(edit);
         row.appendChild(remove);
         list.appendChild(row);
     }
@@ -221,7 +383,8 @@ function renderCatchList() {
 function openTrip(index) {
     editingTrip = index;
     if(index >= 0) {
-        draft = JSON.parse(JSON.stringify(trips[index]));
+        draft = JSON.parse(JSON.stringify(trips[index])); // a copy
+        draft.removedIds = [];
         document.getElementById("trip-title").textContent = "Trip Details";
         document.getElementById("delete").style.display = "";
     } else {
@@ -229,6 +392,9 @@ function openTrip(index) {
         document.getElementById("trip-title").textContent = "New Trip";
         document.getElementById("delete").style.display = "none";
     }
+
+    document.getElementById("tDate").disabled = index >= 0;
+    document.getElementById("tLoc").disabled = index >= 0;
 
     document.getElementById("tDate").value = draft.caught_on;
     document.getElementById("tLoc").value = draft.location;
@@ -251,10 +417,17 @@ function openCatch(index) {
     document.getElementById("fLength").value = c.length_in;
     document.getElementById("fWeight").value = c.weight_lb;
     document.getElementById("fBait").value = c.bait;
-    document.getElementById("fPublic").checked = !!c.is_public;
     document.getElementById("fPhoto").value = "";
     currentPhoto = c.photo || "";
     openBox("veil-catch");
+}
+
+let speciesSelect = document.getElementById("fSpecies");
+for(let i = 0; i < SPECIES.length; i++) {
+    let option = document.createElement("option");
+    option.value = SPECIES[i].id;
+    option.textContent = SPECIES[i].name;
+    speciesSelect.appendChild(option);
 }
 
 document.getElementById("add-trip").onclick = function() {
@@ -272,7 +445,9 @@ document.getElementById("cancel-catch").onclick = function() {
 document.getElementById("catch-form").onsubmit = function(e) {
     e.preventDefault();
 
-    if(!document.getElementById("fLength").value && !document.getElementById("fWeight").value) {
+    let length = cleanNumber(document.getElementById("fLength").value, 200);
+    let weight = cleanNumber(document.getElementById("fWeight").value, 999);
+    if(length === "" && weight === "") {
         alert("Enter a length or a weight.");
         return;
     }
@@ -281,11 +456,11 @@ document.getElementById("catch-form").onsubmit = function(e) {
     let c = {
         species_id: select.value,
         species_name: select.options[select.selectedIndex].textContent,
-        length_in: document.getElementById("fLength").value,
-        weight_lb: document.getElementById("fWeight").value,
+        length_in: length,
+        weight_lb: weight,
         bait: document.getElementById("fBait").value.trim(),
-        is_public: document.getElementById("fPublic").checked,
-        photo: currentPhoto
+        photo: currentPhoto,
+        saved: false
     };
 
     function finish() {
@@ -309,45 +484,66 @@ document.getElementById("catch-form").onsubmit = function(e) {
     }
 };
 
-document.getElementById("trip-form").onsubmit = function(e) {
+document.getElementById("trip-form").onsubmit = async function(e) {
     e.preventDefault();
+
+    if(draft.catches.length === 0 && editingTrip < 0) {
+        alert("Add at least one catch before saving the trip.");
+        return;
+    }
+
+    let button = e.submitterl
+    if(button) {
+        button.disabled = true;
+    }
+
     draft.caught_on = document.getElementById("tDate").value;
     draft.location = document.getElementById("tLoc").value.trim();
 
-    if(editingTrip >= 0) {
-        trips[editingTrip] = draft;
-    } else {
-        trips.push(draft);
+    try {
+        for(let i = 0; i < draft.removedIds.length; i++) {
+            await deleteCatch(draft.removedIds[i]);
+        }
+        for(let i = 0; i < draft.catches.length; i++) {
+            if(!draft.catchs[i].saved) {
+                await postCatch(draft.catches[i], draft);
+            }
+        }
+    } catch(err) {
+        alert(err.message);
     }
 
-    save();
-    draw();
+    await loadCatches();
+    closeBox("veil-trip");
+    if(button) {
+        button.disabled = false;
+    }
+};
+
+document.getElementById("delete").onclick = async function() {
+    if (confirm("Delete this trip and all its catches?")) {
+        return;
+    }
+    try {
+        let catches = trips[editingCatch].catches;
+        for(let i = 0; i < catches.length; i++) {
+            await deleteCatch(catches[i].catch_id);
+        }
+    } catch(err) {
+        alert(err.message);
+    }
+    await loadCatches();
     closeBox("veil-trip");
 };
 
-document.getElementById("delete").onclick = function() {
-    if (confirm("Delete this trip and all its catches?")) {
-        trips.splice(editingTrip, 1);
-        save();
-        draw();
-        closeBox("veil-trip");
-    }
+document.getElementById("collection-btn").onclick = function() {
+    openBox("veil-collection");
 };
 
-document.getElementById("edit-profile").onclick = function() {
-    document.getElementById("profile-name").value = profile.name;
-    openBox("veil-profile");
-};
-
-document.getElementById("save-profile").onclick = function() {
-    profile.name = document.getElementById("profile-name").value.trim() || user;
-    save();
-    draw();
-    closeBox("veil-profile");
-}
-
-document.getElementById("login-btn").onclick = function() {
-    localStorage.removeItem("fishingCurrent"); //change once database is implemented
+document.getElementById("login-btn").onclick = async function() {
+    try {
+        await fetch("api/logout.php", {method: "POST"});
+    } catch(e) {}
     window.location.href = "Login.html";
 };
 
@@ -356,8 +552,23 @@ for(let i = 0; i < cancelButtons.length; i++) {
     cancelButtons[i].onclick = function() {
         closeBox("veil-catch");
         closeBox("veil-trip");
-        closeBox("veil-profile");
+        closeBox("veil-collection");
     };
 }
 
-draw();
+async function init() {
+    try {
+        let res = await fetch("api/me.php");
+        if(res.status === 401) {
+            window.location.href = "Login.html";
+            return;
+        }
+        if(res.ok) {
+            let me = await res.json();
+            profile.name = me.username || (me.user && me.user.username) || "Angler";
+        }
+    } catch(e) {}
+    await loadCatches
+}
+
+init();

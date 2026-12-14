@@ -11,7 +11,7 @@
         <div class= "container">
             <div class = "header">
                 <h2>Fishing Log</h2>
-                <button id="login-btn">Log Out</button>
+                <button id="collection-btn">Collection</button>
             </div>
 
             <section class = "profile">
@@ -34,13 +34,12 @@
                 <button class="tile add" id="add-trip">+ Log Catch</button>
             </div>
 
-            <div class="veil" id="veil-profile">
-                <div class="modal">
-                    <h2>Edit Profile</h2>
-                    <label>Username<input id="profile-name" maxlength="30"></label>
+            <div class="veil" id="veil-collection">
+                <div class="modal modal-wide">
+                    <h2>Collection <span id="collectionCount"></span></h2>
+                    <div class="grid" id="collection"></div>
                     <div class="acts">
-                        <button class="btn" data-close>Cancel</button>
-                        <button class="btn-primary" id="save-profile">Save Changes</button>
+                        <buttong type="button" class="btn" data-close>Close</buttong>
                     </div>
                 </div>
             </div>
@@ -74,22 +73,6 @@
                         <label>Species
                             <select id="fSpecies" name="species_id">
                                 <option value="" disabled selected>Select species</option>
-                                <option value="1">Largemouth Bass</option>
-                                <option value="2">Smallmouth Bass</option>
-                                <option value="3">Bluegill</option>
-                                <option value="4">Pumpkinseed</option>
-                                <option value="5">Black Crappie</option>
-                                <option value="6">Yellow Perch</option>
-                                <option value="7">Walleye</option>
-                                <option value="8">Sauger</option>
-                                <option value="9">Northern Pike</option>
-                                <option value="10">Muskellunge</option>
-                                <option value="11">Channel Catfish</option>
-                                <option value="12">Flathead Catfish</option>
-                                <option value="13">White Bass</option>
-                                <option value="14">Rainbow Trout</option>
-                                <option value="15">Brown Trout</option>
-                                <option value="16">Common Carp</option>
                             </select>
                         </label>
                         <div class="row">
@@ -98,10 +81,6 @@
                         </div>
                         <label>Bait/Lure<input id="fBait" name="bait" maxlength="80"></label>
                         <label>Photo<input type="file" id="fPhoto" name="photo" accept=".jpg, .png"></label>
-                        <label class="check">
-                            <input type="checkbox" id="fPublic" name="is_public" value="1">
-                            <span>Make this catch public</span>
-                        </label>
                         <div class="acts">
                             <button type="button" class="btn" id="cancel-catch">Cancel</button>
                             <button type="submit" class="btn-primary">Save Catch</button>
