@@ -28,5 +28,18 @@ if (strlen($password) < 4) {
 
 //create user
 try {
-    
+    $users = new UserModel();
+    $userId = $users->create($username, $email, $password);
+} catch (PDOException $e) {
+    if ($e->getCode() == 23000) {
+        http_response_code(409);
+        echo json_encode(['error' => 'That username or email is already taken.']);
+        exit;
+    }
+    throw $e;
 }
+
+//log them in right away
+$_SESSION['user_id'] = $userId;
+$_SESSION['username'] = $username;
+echo json_encode(['ok' => true, 'username' => $username]);
