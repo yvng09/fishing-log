@@ -25,6 +25,23 @@ for(let i = 0; i < trips.length; i ++) {
     }
 }
 
+let SPECIES = [
+    {id: "1", name: "Largemouth Bass"},
+    {id: "2", name: "Smallmouth Bass"},
+    {id: "3", name: "Bluegill"},
+    {id: "4", name: "Black Crappie"},
+    {id: "5", name: "Yellow Perch"},
+    {id: "6", name: "Walleye"},
+    {id: "7", name: "Northern Pike"},
+    {id: "8", name: "Muskellunge"},
+    {id: "9", name: "Channel Catfish"},
+    {id: "10", name: "Flathead Catfish"},
+    {id: "11", name: "White Bass"},
+    {id: "12", name: "Rainbow Trout"},
+    {id: "13", name: "Brown Trout"},
+    {id: "14", name: "Common Carp"}
+];
+
 function save() {
     localStorage.setItem(KEY, JSON.stringify({profile: profile, trips: trips}));
 }
@@ -170,6 +187,8 @@ function draw() {
         };
         grid.insertBefore(tile, addButton);
     }
+
+    drawCollection();
 }
 
 function renderCatchList() {
@@ -357,7 +376,69 @@ for(let i = 0; i < cancelButtons.length; i++) {
         closeBox("veil-catch");
         closeBox("veil-trip");
         closeBox("veil-profile");
+        closeBox("veil-collection");
     };
+}
+
+document.getElementById("collection-btn").onclick = function() {
+    openBox("veil-collection");
+};
+
+let speciesSelect = document.getElementById("fSpecies");
+for(let i = 0; i < SPECIES.length; i++) {
+    let option = document.createElement("option");
+    option.value = SPECIES[i].id;
+    option.textContent = SPECIES[i].name;
+    speciesSelect.appendChild(option);
+}
+
+function drawCollection() {
+    let found = {};
+    for(let i = 0; i < trips.length; i++) {
+        for(let k = 0; k < trips[i].catches.length; k++) {
+            let c = trips[i].catches[k];
+            let id = String(c.species_id);
+            if(!found[id]) {
+                found[id] = {count: 0, longest: 0, heaviest: 0};
+            }
+            found[id].count++;
+            found[id].longest = Math.max(found[id].longest, Number(c.length_in) || 0);
+            found[id].heaviest = Math.max(found[id].heaviest, Number(c.weight_lb) || 0);
+        }
+    }
+
+    let grid = document.getElementById("collection");
+    grid.innerHTML = "";
+    let caughtCount = 0;
+    for(let i = 0; i < SPECIES.length; i++) {
+        let f = found[SPECIES[i].id];
+        let card = document.createElement("div");
+        card.className = "species-card";
+
+        let name = document.createElement("h4");
+        name.textContent = SPECIES[i].name;
+
+        let info = document.createElement("div");
+        if(f) {
+            card.classList.add("caught");
+            caughtCount++;
+            let text = f.count + " caught";
+            if(f.longest) {
+                text = text + " - " + f.longest + " in";
+            }
+            if(f.heaviest) {
+                text = text + " - " + f.heaviest + " lb";
+            }
+        } else {
+            info.textContent = "Not caught yet";
+        }
+
+        card.appendChild(name);
+        card.appendChild(info);
+        grid.appendChild(card);
+    }
+
+    document.getElementById("collectionCount").textContent = "(" + caughtCount + " / " + SPECIES.length + ")";
 }
 
 draw();

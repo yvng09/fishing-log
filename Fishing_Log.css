@@ -27,6 +27,7 @@ button {
     align-items: center;
     justify-content: space-between;
     padding: 20px 0;
+    gap: 10px;
 }
 
 .header > button {
@@ -326,4 +327,31 @@ textarea {
     color: silver;
     min-height: 1.4em;
     margin: 0 0 8px;
+}
+
+.modal-wide {
+    max-width: 760px;
+}
+
+#collection {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.species-card {
+    border: 2px dashed black;
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    opacity: 0.5;
+}
+
+.species-card h4 {
+    margin: 0 0 6px;
+}
+
+.species-card.caught {
+    background: cadetblue;
+    border: 2px solid silver;
+    color: black;
+    opacity: 1;
 }
