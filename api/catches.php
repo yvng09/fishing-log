@@ -36,12 +36,12 @@ function textOrNull($value, int $maxLength): ?string
 }
 
 $userId = requireLogin();
-$model = new CatchModel(Database::getInsance()->getConnection());
+$model = new CatchModel(Database::getInstance()->getConnection());
 $method = $_SERVER["REQUEST_METHOD"];
 
 try {
     if($method === "GET") {
-        echo json_encode($model->findByUser($user_Id));
+        echo json_encode($model->findByUser($userId));
         exit;
     }
 
@@ -52,7 +52,7 @@ try {
     // delete
     if(($_POST["action"] ?? "") === "delete") {
         $id = (int)($_POST["catch_id"] ?? 0);
-        $deleted = $model->delete($id, $user_id);
+        $deleted = $model->delete($id, $userId);
         if($deleted === null) {
             fail(404, "Catch not found.");
         }
@@ -64,11 +64,15 @@ try {
     }
 
     // save a catch
-    $speciesId = (int)($_POST["specied_id"] ?? 0);
+    $speciesId = (int)($_POST["species_id"] ?? 0);
     if($speciesId <= 0) {
-        fial(400, "Choose a species.");
+        fail(400, "Choose a species.");
     }
 
+    $caughtOn = trim($$_POST["caught_on"] ?? "");
+    if($caughtOn === "") {
+        fail(400, "Choose a date.");
+    }
     $length = numberOrNull($_POST["length_in"] ?? null, 200, "Length");
     $weight = numberOrNull($_POST["weight_lb"] ?? null, 999, "Weight");
     if($length === null && $weight === null) {
@@ -88,7 +92,7 @@ try {
         $types = ["image/jpeg" => "jpg", "image/png" => "png"];
         $mime = mime_content_type($file["tmp_name"]);
         if(!isset($types[$mime])) {
-            fial(400, "Photo must be a JPG or PNG");
+            fail(400, "Photo must be a JPG or PNG");
         }
 
         $dir = __DIR__ . "/../uploads";
