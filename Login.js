@@ -12,6 +12,7 @@ function setMode(newMode) {
         document.getElementById("login-submit").textContent = "Sign Up";
         document.getElementById("login-toggle").textContent = "I already have an account";
     }
+    document.getElementById("email-row").hidden = (mode === "login");
 }
 
 document.getElementById("login-toggle").onclick = function() {
