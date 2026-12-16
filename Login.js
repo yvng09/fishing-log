@@ -18,7 +18,7 @@ document.getElementById("login-toggle").onclick = function() {
     setMode(mode === "login" ? "signup" : "login");
 };
 
-document.getElementById("login-form").onsubmit = function(e) {
+document.getElementById("login-form").onsubmit = async function(e) {
     e.preventDefault();
 
     let name = document.getElementById("login-user").value.trim().toLowerCase();
@@ -30,26 +30,24 @@ document.getElementById("login-form").onsubmit = function(e) {
         return;
     }
 
-    let users = JSON.parse(localStorage.getItem("fishingUsers") || "{}");
-    
-    if(mode === "login") {
-        if(users[name] !== pass) {
-            error.textContent = "Wrong username or password.";
-            return;
-        }
-    } else {
-        if(users[name]) {
-            error.textContent = "That username is taken.";
-            return;
-        }
-        if(pass.length < 4) {
-            error.textContent = "Password must be at least 4 characters";
-            return;
-        }
-        users[name] = pass;
-        localStorage.setItem("fishingUsers", JSON.stringify(users));
+    let url = mode === "login" ? "api/login.php" : "api/register.php";
+    let body = {username: name, password: pass};
+    if(mode === "signup") {
+        body.email = document.getElementById("login-email").value.trim();
     }
-
-    localStorage.setItem("fishingCurrent", name);
-    window.location.href = "Profile.html";
+    try {
+        let res = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type" : "application/json"},
+            body: JSON.stringify(body)
+        });
+        let data = await res.json();
+        if(!res.ok) {
+            error.textContent = data.error || "Something went wrong.";
+            return;
+        }
+        window.location.href = "Profile.html";
+    } catch(err) {
+        error.textContent = "Can't reach the server. Is XAMPP running?";
+    };
 };
