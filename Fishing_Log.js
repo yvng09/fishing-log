@@ -1,17 +1,11 @@
 const API = "api/catches.php";
 
-let profile = {name: user, photo: ""};
+let profile = {name: "Angler"};
 let trips = [];
 let draft = null;
 let editingTrip = -1;
 let editingCatch = -1;
 let currentPhoto = "";
-
-for(let i = 0; i < trips.length; i ++) {
-    if(!trips[i].catches) {
-        trips[i].catches = [];
-    }
-}
 
 let SPECIES = [
     {id: "1", name: "Largemouth Bass"},
@@ -45,7 +39,7 @@ async function errorText(res) {
             return data.error;
         }
     } catch(e) {}
-    return "Request failed(" + res.status + ").";
+    return "Request failed (" + res.status + ").";
 }
 
 async function send(formData) {
@@ -73,23 +67,9 @@ async function postCatch(c, trip) {
     fd.append("length_in", c.length_in);
     fd.append("weight_lb", c.weight_lb);
     fd.append("bait", c.bait);
-<<<<<<< Updated upstream
-    fd.append("location", c.location);
-    fd.append("caught_on", c.caught_on);
-<<<<<<< Updated upstream
-    if(c.photo && c.photo.startsWith("data")) {
-=======
-<<<<<<< Updated upstream
-    if(c.photo && c.photo.startsWith("data:")) {
-=======
-    if(c.photo && c.photo.startsWith("data")) {
-=======
     fd.append("location", trip.location);
     fd.append("caught_on", trip.caught_on);
     if(c.photo && c.photo.startsWith("data:")) {
->>>>>>> Stashed changes
->>>>>>> Stashed changes
->>>>>>> Stashed changes
         let blob = await (await fetch(c.photo)).blob();
         fd.append("photo", blob, "catch.jpg");
     }
@@ -110,7 +90,7 @@ function groupIntoTrips(rows) {
             byKey[key] = {caught_on: r.caught_on, location: r.location || "", catches: []};
             list.push(byKey[key]);
         }
-        byKey[key].catches.push({
+        byKey[key].catchs.push({
             catch_id: r.catch_id,
             species_id: String(r.species_id),
             species_name: r.species_name,
@@ -219,8 +199,8 @@ function drawCollection() {
         }
     }
 
-    let grid = document.getElementById("collection");
-    grid.innerHTML = "";
+    let target = document.getElementById("collection");
+    target.innerHTML = "";
     let caughtCount = 0;
     for(let i = 0; i < SPECIES.length; i++) {
         let f = found[SPECIES[i].id];
@@ -241,14 +221,13 @@ function drawCollection() {
             if(f.heaviest) {
                 text = text + " - " + f.heaviest + " lb";
             }
-            info.textContent = text;
         } else {
             info.textContent = "Not caught yet";
         }
 
         card.appendChild(name);
         card.appendChild(info);
-        grid.appendChild(card);
+        target.appendChild(card);
     }
 
     document.getElementById("collectionCount").textContent = "(" + caughtCount + " / " + SPECIES.length + ")";
@@ -364,6 +343,7 @@ function renderCatchList() {
             parts.push(c.weight_lb + " lb");
         }
         label.textContent = parts.join(" - ");
+        row.appendChild(label);
         
         if(!c.saved) {
             let edit = document.createElement("button");
@@ -382,7 +362,7 @@ function renderCatchList() {
         remove.textContent = "Remove";
         remove.onclick = function() {
             if(c.saved) {
-                draft.removedIds.push(c.catch_id);
+                draft.removeIds.push(c.catch_id);
             }
             draft.catches.splice(i, 1);
             renderCatchList();
@@ -403,7 +383,7 @@ function openTrip(index) {
         document.getElementById("trip-title").textContent = "Trip Details";
         document.getElementById("delete").style.display = "";
     } else {
-        draft = {caught_on: "", location: "", catches: []};
+        draft = {caught_on: "", location: "", catches: [], removedIds: []};
         document.getElementById("trip-title").textContent = "New Trip";
         document.getElementById("delete").style.display = "none";
     }
@@ -419,7 +399,7 @@ function openTrip(index) {
 
 function openCatch(index) {
     editingCatch = index;
-    let c = {species_id: "", length_in: "", weight_lb: "", bait: "", is_public: false, photo: ""};
+    let c = {species_id: "", length_in: "", weight_lb: "", bait: "", photo: ""};
 
     if(index >= 0) {
         c = draft.catches[index];
@@ -507,7 +487,7 @@ document.getElementById("trip-form").onsubmit = async function(e) {
         return;
     }
 
-    let button = e.submitter;
+    let button = e.submitterl
     if(button) {
         button.disabled = true;
     }
@@ -520,7 +500,7 @@ document.getElementById("trip-form").onsubmit = async function(e) {
             await deleteCatch(draft.removedIds[i]);
         }
         for(let i = 0; i < draft.catches.length; i++) {
-            if(!draft.catches[i].saved) {
+            if(!draft.catchs[i].saved) {
                 await postCatch(draft.catches[i], draft);
             }
         }
@@ -536,11 +516,11 @@ document.getElementById("trip-form").onsubmit = async function(e) {
 };
 
 document.getElementById("delete").onclick = async function() {
-    if (confirm("Delete this trip and all its catches?")) {
+    if (!confirm("Delete this trip and all its catches?")) {
         return;
     }
     try {
-        let catches = trips[editingTrip].catches;
+        let catches = trips[editingCatch].catches;
         for(let i = 0; i < catches.length; i++) {
             await deleteCatch(catches[i].catch_id);
         }
@@ -583,7 +563,7 @@ async function init() {
             profile.name = me.username || (me.user && me.user.username) || "Angler";
         }
     } catch(e) {}
-    await loadCatches();
+    await loadCatches
 }
 
 init();
