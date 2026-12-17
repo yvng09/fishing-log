@@ -23,6 +23,14 @@ document.getElementById("login-toggle").onclick = function() {
 document.getElementById("login-form").onsubmit = async function(e) {
     e.preventDefault();
 
+    let username = document.getElementById("login-user").value.trim().toLowerCase();
+    let pass = document.getElementById("login-pass").value;
+    let error = document.getElementById("login-error");
+    if(!username || !pass) {
+        error.textContent = "{;ease enter a username and password.";
+        return;
+    }
+
     let url = mode === "login" ? "api.login.php" : "api/register.php";
     let body = {username: username, password: pass};
     if(mode === "signup") {
