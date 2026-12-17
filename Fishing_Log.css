@@ -355,3 +355,7 @@ textarea {
     color: black;
     opacity: 1;
 }
+
+.hidden {
+    display: none;
+}
