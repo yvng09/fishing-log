@@ -31,7 +31,7 @@ document.getElementById("login-form").onsubmit = async function(e) {
         return;
     }
 
-    let url = mode === "login" ? "api.login.php" : "api/register.php";
+    let url = mode === "login" ? "api/login.php" : "api/register.php";
     let body = {username: username, password: pass};
     if(mode === "signup") {
         body.email = document.getElementById("login-email").value.trim();
