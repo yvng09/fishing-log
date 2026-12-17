@@ -19,7 +19,7 @@ document.getElementById("login-toggle").onclick = function() {
     setMode(mode === "login" ? "signup" : "login");
 };
 
-document.getElementById("login-form").onsubmit = async function(e) {
+document.getElementById("login-form").onsubmit = function(e) {
     e.preventDefault();
 
     let url = mode === "login" ? "api.login.php" : "api/register.php";
