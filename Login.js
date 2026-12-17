@@ -27,7 +27,7 @@ document.getElementById("login-form").onsubmit = async function(e) {
     let pass = document.getElementById("login-pass").value;
     let error = document.getElementById("login-error");
     if(!username || !pass) {
-        error.textContent = "{;ease enter a username and password.";
+        error.textContent = "{Please enter a username and password.";
         return;
     }
 
