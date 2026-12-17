@@ -7,7 +7,7 @@ A web app for anglers to log their catches, track which species they've caught, 
 # Tech stack
 Frontend: HTML, CSS, JavaScript
 Backend: PHP
-Database: MySQL (MariaDB via XAMPP)
+Database: MySQL (XAMPP)
 
 # Setup
 -Install XAMPP and start Apache and MySQL in the XAMPP Control Panel.

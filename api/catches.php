@@ -69,7 +69,7 @@ try {
         fail(400, "Choose a species.");
     }
 
-    $caughtOn = trim($$_POST["caught_on"] ?? "");
+    $caughtOn = trim($_POST["caught_on"] ?? "");
     if($caughtOn === "") {
         fail(400, "Choose a date.");
     }
