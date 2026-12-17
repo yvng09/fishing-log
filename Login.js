@@ -3,6 +3,7 @@ let mode = "login";
 function setMode(newMode) {
     mode = newMode;
     document.getElementById("login-error").textContent = "";
+    document.getElementById("email-row").hidden = (mode === "login");
     if (mode === "login") {
         document.getElementById("login-title").textContent = "Log In";
         document.getElementById("login-submit").textContent = "Log In";
@@ -12,44 +13,34 @@ function setMode(newMode) {
         document.getElementById("login-submit").textContent = "Sign Up";
         document.getElementById("login-toggle").textContent = "I already have an account";
     }
+    
 }
 
 document.getElementById("login-toggle").onclick = function() {
     setMode(mode === "login" ? "signup" : "login");
 };
 
-document.getElementById("login-form").onsubmit = function(e) {
+document.getElementById("login-form").onsubmit = async function(e) {
     e.preventDefault();
 
-    let name = document.getElementById("login-user").value.trim().toLowerCase();
-    let pass = document.getElementById("login-pass").value;
-    let error = document.getElementById("login-error");
-
-    if (!name || !pass) {
-        error.textContent = "Please enter a username and password."
-        return;
+    let url = mode === "login" ? "api.login.php" : "api/register.php";
+    let body = {username: username, password: pass};
+    if(mode === "signup") {
+        body.email = document.getElementById("login-email").value.trim();
     }
-
-    let users = JSON.parse(localStorage.getItem("fishingUsers") || "{}");
-    
-    if(mode === "login") {
-        if(users[name] !== pass) {
-            error.textContent = "Wrong username or password.";
+    try {
+        let res = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type" : "application/json"},
+            body: JSON.stringify(body)
+        });
+        let data = await res.json();
+        if(!res.ok) {
+            error.textContent = data.error || "Something went wrong.";
             return;
         }
-    } else {
-        if(users[name]) {
-            error.textContent = "That username is taken.";
-            return;
-        }
-        if(pass.length < 4) {
-            error.textContent = "Password must be at least 4 characters";
-            return;
-        }
-        users[name] = pass;
-        localStorage.setItem("fishingUsers", JSON.stringify(users));
+        window.location.href = "Profile.html";;
+    } catch(err) {
+        error.textContent = "Can't reach the server. Is XAMPP running?";
     }
-
-    localStorage.setItem("fishingCurrent", name);
-    window.location.href = "Profile.html";
 };
