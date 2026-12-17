@@ -19,11 +19,11 @@ document.getElementById("login-toggle").onclick = function() {
     setMode(mode === "login" ? "signup" : "login");
 };
 
-document.getElementById("login-form").onsubmit = function(e) {
+document.getElementById("login-form").onsubmit = async function(e) {
     e.preventDefault();
 
     let url = mode === "login" ? "api.login.php" : "api/register.php";
-    let body = {username: name, password: pass};
+    let body = {username: username, password: pass};
     if(mode === "signup") {
         body.email = document.getElementById("login-email").value.trim();
     }
