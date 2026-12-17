@@ -33,8 +33,8 @@ class CatchModel
     public function findByUser(int $userId): array
     {
         $stmt = $this->db->prepare(
-            "SELECT c.catch_id, c.species_id, s.species_name, c.length_in, c.weight_lb. c.bait, c.location, c.caught_on, c.photo_path
-            FROM catches c
+            "SELECT c.catch_id, c.species_id, s.species_name, c.length_in, c.weight_lb, c.bait, c.location, c.caught_on, c.photo_path
+            FROM catchs c
             JOIN species s ON s.species_id = c.species_id
             WHERE c.user_id = ?
             ORDER BY c.caught_on DESC, c.catch_id DESC"
