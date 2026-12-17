@@ -3,7 +3,7 @@ let mode = "login";
 function setMode(newMode) {
     mode = newMode;
     document.getElementById("login-error").textContent = "";
-    document.getElementById("email-row").hidden = (mode === "login");
+    document.getElementById("email-row").classList.toggle("hidden", mode !== "signup");
     if (mode === "login") {
         document.getElementById("login-title").textContent = "Log In";
         document.getElementById("login-submit").textContent = "Log In";
