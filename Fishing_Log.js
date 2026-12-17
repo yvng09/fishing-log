@@ -67,8 +67,8 @@ async function postCatch(c, trip) {
     fd.append("length_in", c.length_in);
     fd.append("weight_lb", c.weight_lb);
     fd.append("bait", c.bait);
-    fd.append("location", c.location);
-    fd.append("caught_on", c.caught_on);
+    fd.append("location", trip.location);
+    fd.append("caught_on", trip.caught_on); //fixed
     if(c.photo && c.photo.startsWith("data:")) {
         let blob = await (await fetch(c.photo)).blob();
         fd.append("photo", blob, "catch.jpg");

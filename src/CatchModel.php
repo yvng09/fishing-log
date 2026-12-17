@@ -19,7 +19,7 @@ class CatchModel
         $stmt->execute([
             $userId,
             $c["species_id"],
-            $c["length_in"],
+            $c["length_in"], //added
             $c["weight_lb"],
             $c["bait"],
             $c["location"],
