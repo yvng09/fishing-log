@@ -22,16 +22,7 @@ document.getElementById("login-toggle").onclick = function() {
 document.getElementById("login-form").onsubmit = async function(e) {
     e.preventDefault();
 
-    let name = document.getElementById("login-user").value.trim().toLowerCase();
-    let pass = document.getElementById("login-pass").value;
-    let error = document.getElementById("login-error");
-
-    if (!name || !pass) {
-        error.textContent = "Please enter a username and password."
-        return;
-    }
-
-    let url = mode === "login" ? "api/login.php" : "api/register.php";
+    let url = mode === "login" ? "api.login.php" : "api/register.php";
     let body = {username: name, password: pass};
     if(mode === "signup") {
         body.email = document.getElementById("login-email").value.trim();
@@ -47,8 +38,8 @@ document.getElementById("login-form").onsubmit = async function(e) {
             error.textContent = data.error || "Something went wrong.";
             return;
         }
-        window.location.href = "Profile.html";
+        window.location.href = "Profile.html";;
     } catch(err) {
         error.textContent = "Can't reach the server. Is XAMPP running?";
-    };
+    }
 };
